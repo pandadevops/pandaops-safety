@@ -1,0 +1,41 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  stage-publish:
+    runs-on: ubuntu-latest
+    environment: npm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+          package-manager-cache: false
+      - name: Verify npm >= 11.15.0 (OIDC + staged publishing)
+        run: |
+          npm --version
+          node -e '
+            const [maj, min] = process.argv[1].split(".").map(Number);
+            if (maj < 11 || (maj === 11 && min < 15)) {
+              console.error("npm >= 11.15.0 required for OIDC staged publishing, got", process.argv[1]);
+              process.exit(1);
+            }
+          ' "$(npm --version)"
+      - name: Verify tag matches package.json version
+        run: |
+          TAG_VER="${GITHUB_REF_NAME#v}"
+          PKG_VER="$(node -p 'require("./package.json").version')"
+          test "$TAG_VER" = "$PKG_VER" || { echo "Tag $TAG_VER != package.json $PKG_VER"; exit 1; }
+      - run: npm test
+      - run: node ./bin/pandaops-safety.mjs doctor --json
+      - name: Stage publish to npm (OIDC Trusted Publishing)
+        run: npm stage publish --access public
