@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3 (2026-12-18)
+
+- Wire GitHub Actions OIDC Trusted Publishing (`release.yml` using `npm stage publish --access public`), normalize `package.json` `bin` and `repository.url`, and upgrade GitHub Actions to `checkout@v6` / `setup-node@v6`.
+
 ## 0.1.2 (2026-12-18)
 
 - Rename npm package scope from `@pandaops/safety` to `@pandadevops/safety` (matching the `pandadevops` npm org), add `"pandadevops-safety"` CLI alias alongside `"pandaops-safety"`, and set `"publishConfig": { "access": "public" }`.
