@@ -1,12 +1,12 @@
-# @pandaops/safety
+# @pandadevops/safety
 
 Zero-dependency, cross-harness agent safety engine for **OpenCode**, **Antigravity (`agy`)**, **Claude Code**, and **Codex**.
 
-## Why `@pandaops/safety`?
+## Why `@pandadevops/safety`?
 
 Regex-only safety hooks fail in two opposite directions: they get bypassed by trivial shell quoting (`secur"ity" dump\-keychain`, `env -i /usr/bin/security ...`, `tok=$(...)`) and they false-positive on prose (`git commit -m "do not run ..."` or `--target-branch main`).
 
-`@pandaops/safety` provides a single, deterministic TypeScript core (running natively on Node 22.18+ / 24+ with **zero third-party runtime dependencies**) across every coding harness:
+`@pandadevops/safety` provides a single, deterministic TypeScript core (running natively on Node 22.18+ / 24+ with **zero third-party runtime dependencies**) across every coding harness:
 
 - **Resolved-argv credential-store guard:** Splits pipelines, collapses quotes/escapes, explores wrapper option readings (`env`, `sudo`, `xargs`), recurses into `bash -c`, `find -exec`, and `$(...)` substitutions, and enforces a positive fail-closed allowlist for `security`, `rbw`, `op`, `bw`, `pass`, `gopass`, and `git credential fill`.
 - **Hard-denied secret material:** Blocks `.env` (except `.env.example`), `.pem`/`.key`/`.p12`/`.pfx`, `.sops.yaml`, `*.keychain*`, and `.netrc` regardless of repo allowlists.

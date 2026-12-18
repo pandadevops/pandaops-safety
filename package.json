@@ -1,6 +1,6 @@
 {
-  "name": "@pandaops/safety",
-  "version": "0.1.1",
+  "name": "@pandadevops/safety",
+  "version": "0.1.2",
   "description": "Zero-dependency cross-harness agent safety engine: resolved-argv credential-store guard, repo-anchored path policy, protected-branch refspec guard, and output redaction.",
   "license": "Apache-2.0",
   "type": "module",
@@ -9,7 +9,11 @@
   },
   "dependencies": {},
   "bin": {
-    "pandaops-safety": "./bin/pandaops-safety.mjs"
+    "pandaops-safety": "./bin/pandaops-safety.mjs",
+    "pandadevops-safety": "./bin/pandaops-safety.mjs"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "exports": {
     ".": "./src/index.ts",
