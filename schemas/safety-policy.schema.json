@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/pandadevops/pandaops-safety/schemas/safety-policy.schema.json",
   "title": "pandaops-safety Policy",
-  "description": "Declarative policy and overlay schema for @pandaops/safety.",
+  "description": "Declarative policy and overlay schema for @pandadevops/safety.",
   "type": "object",
   "additionalProperties": false,
   "properties": {

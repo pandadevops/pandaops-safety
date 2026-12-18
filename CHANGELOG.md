@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 (2026-12-18)
+
+- Rename npm package scope from `@pandaops/safety` to `@pandadevops/safety` (matching the `pandadevops` npm org), add `"pandadevops-safety"` CLI alias alongside `"pandaops-safety"`, and set `"publishConfig": { "access": "public" }`.
+
 ## 0.1.1 (2026-12-18)
 
 - Allow explicit `POST .../projects/:id/pipeline` triggers while keeping `GET /pipelines` and sleep-polling blocked.
