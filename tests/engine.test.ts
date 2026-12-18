@@ -123,3 +123,49 @@ describe("preset JSON Schema validation", () => {
     })
   }
 })
+
+describe("pipeline trigger and canonical waiter basename", () => {
+  const base = loadDefaultPolicy()
+  const triggerPolicy = mergePolicy(
+    base,
+    {
+      shell: {
+        pipelinePolling: {
+          enabled: true,
+          canonicalWaiter: "/Users/d8vee/.local/bin/pipeline-wait",
+          extraPatterns: [
+            "(?:curl|wget|http|httpie|xh|fetch)\\b[^\\n;&|]*?(?:/pipelines?(?:[/?\\s]|$)|pipeline_id|pipeline-id)",
+          ],
+        },
+      },
+    },
+    "user",
+  )
+
+  it("allows explicit POST /pipeline trigger while blocking GET /pipelines and sleep loops", () => {
+    const postTrigger = checkShell(
+      'curl -X POST "https://gitlab.example/api/v4/projects/1/pipeline?ref=main"',
+      { policy: triggerPolicy },
+    )
+    assert.equal(postTrigger?.effect ?? "allow", "allow")
+
+    const getPipelines = checkShell(
+      'curl "https://gitlab.example/api/v4/projects/1/pipelines/123"',
+      { policy: triggerPolicy },
+    )
+    assert.equal(getPipelines?.effect, "deny")
+    assert.equal(getPipelines?.ruleId, "pipeline-polling")
+
+    const sleepLoop = checkShell(
+      'while true; do sleep 5; curl -X POST "https://gitlab.example/api/v4/projects/1/pipeline?ref=main"; done',
+      { policy: triggerPolicy },
+    )
+    assert.equal(sleepLoop?.effect, "deny")
+    assert.equal(sleepLoop?.ruleId, "pipeline-polling")
+  })
+
+  it("allows standalone pipeline-wait basename when canonicalWaiter is configured", () => {
+    const res = checkShell("pipeline-wait --project 1 --pipeline 5616", { policy: triggerPolicy })
+    assert.equal(res?.effect ?? "allow", "allow")
+  })
+})

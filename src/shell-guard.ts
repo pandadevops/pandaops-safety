@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { realpathSync } from "node:fs"
+import { basename } from "node:path"
 import { credentialStoreReason, envDumpReason } from "./credential-store.ts"
 import { globMatch } from "./path-guard.ts"
 import { stripProseHeredocs } from "./shell-parser.ts"
@@ -102,21 +103,33 @@ function isSelfRefRead(command: string, policy: SafetyPolicy): boolean {
 
 const DEFAULT_SLEEP_POLL_RE = /\b(?:while|until|for)\b[^\n]*\bsleep\b/i
 const PIPELINE_MUTATION_RE = /pipelines?\/[0-9]+\/(?:cancel|retry)\b/gi
+const PIPELINE_TRIGGER_RE = /projects\/[^/\s"'?]+\/pipeline(?=\?|\s|$|["'])/gi
+const EXPLICIT_POST_RE = /(?:-X\s*POST|--request(?:=|\s+)POST)\b/i
+
+function matchesStandaloneWaiter(command: string, waiter: string): boolean {
+  if (/[;&|\n]/.test(command)) return false
+  const waiterName = basename(waiter)
+  const matched = command.includes(waiter)
+    ? waiter
+    : waiterName && new RegExp(`(?:^|\\s)${waiterName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:\\s|$)`).test(command)
+      ? waiterName
+      : ""
+  if (!matched) return false
+  return !/(?:curl|wget|glab|gitlab|pipeline\s+status)/i.test(command.replaceAll(matched, ""))
+}
 
 function pipelinePollReason(command: string, policy: SafetyPolicy): string | undefined {
   if (!policy.shell.pipelinePolling.enabled) return undefined
   const waiter = policy.shell.pipelinePolling.canonicalWaiter
-  if (
-    waiter &&
-    command.includes(waiter) &&
-    !/[;&|\n]/.test(command) &&
-    !/(?:curl|wget|glab|gitlab|pipeline\s+status)/i.test(command.replaceAll(waiter, ""))
-  ) {
+  if (waiter && matchesStandaloneWaiter(command, waiter)) {
     return undefined
   }
-  const scrubbed = command.replace(PIPELINE_MUTATION_RE, "<mutation>")
+  let scrubbed = command.replace(PIPELINE_MUTATION_RE, "<mutation>")
   if (DEFAULT_SLEEP_POLL_RE.test(scrubbed)) {
     return "pipeline polling loop"
+  }
+  if (EXPLICIT_POST_RE.test(command)) {
+    scrubbed = scrubbed.replace(PIPELINE_TRIGGER_RE, "<trigger>")
   }
   for (const pat of policy.shell.pipelinePolling.extraPatterns ?? []) {
     if (new RegExp(pat, "i").test(scrubbed)) {
