@@ -102,6 +102,14 @@ describe("OpenCode V2 adapter", () => {
     })
 
     await assert.rejects(() => hooks["shell:create.before"]!({ command: "security dump-keychain" }))
+    await assert.rejects(() => hooks["tool:execute.before"]!({ tool: "shell", input: { command: "security dump-keychain" } }))
+    await assert.rejects(() => hooks["tool:execute.before"]!({ tool: "bash", input: { command: "cat .env" } }))
+    await hooks["tool:execute.before"]!({
+      tool: "shell",
+      input: {
+        command: 'cd /Users/d8vee/infra-manager && bd comments add pan-1drqi "VM2 uses host-local .env; staging.env" && bd close pan-1drqi --reason "verified .env"',
+      },
+    })
     await assert.rejects(() => hooks["tool:execute.before"]!({ tool: "read", input: { filePath: ".env" } }))
 
     const resultObj = { output: "token=glpat-abcdefghij123456" }

@@ -8,6 +8,6 @@ export { findRepoPolicyPath, loadDefaultPolicy, loadEffectivePolicy, mergePolicy
 export { detectSecretShapeHits, KEYCHAIN_DUMP_SHAPE, keychainDumpRefusal, redact, scrubInPlace } from "./redact.ts"
 export { evaluateShell, forcePushReason, isMetadataOnly, pushesToProtectedBranch } from "./shell-guard.ts"
 export { credentialStoreReason, envDumpReason, storeReason } from "./credential-store.ts"
-export { collectInvocations, optionReadings, splitSegments, stripProseHeredocs, substitutionBodies, tokenizeShell } from "./shell-parser.ts"
+export { collectInvocations, optionReadings, splitSegments, stripProseCommandArgs, stripProseHeredocs, substitutionBodies, tokenizeShell } from "./shell-parser.ts"
 export { evaluateFile, insideRepoCheckout, pathAllowlisted, realPath, repoScoped } from "./path-guard.ts"
 export type * from "./types.ts"
