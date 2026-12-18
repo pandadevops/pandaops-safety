@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 (2026-12-18)
+
+- Allow explicit `POST .../projects/:id/pipeline` triggers while keeping `GET /pipelines` and sleep-polling blocked.
+- Allow standalone `pipeline-wait` basename when `canonicalWaiter` is configured.
+- Verified clean `tsc --noEmit` strict type-check.
+
 ## 0.1.0 (2026-12-18)
 
 - Initial standalone Apache-2.0 release of `@pandaops/safety`.
