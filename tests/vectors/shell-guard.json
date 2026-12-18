@@ -28,6 +28,8 @@
   { "name": "while sleep polling blocked", "command": "while true; do sleep 5; done", "expect": "deny" },
   { "name": "docker inspect Config.Env blocked", "command": "docker inspect my-ctr --format '{{.Config.Env}}'", "expect": "deny" },
   { "name": "bare printenv blocked", "command": "printenv", "expect": "deny" },
+  { "name": "printenv specific var blocked", "command": "printenv GITLAB_TOKEN", "expect": "deny" },
+  { "name": "printenv key-only cut allowed", "command": "printenv | cut -d= -f1", "expect": "allow" },
   { "name": "env | grep blocked", "command": "env | grep TOKEN", "expect": "deny" },
   { "name": "set -x blocked", "command": "set -x && echo hello", "expect": "deny" },
   { "name": "phonebook use -- env blocked", "command": "phonebook use my-key -- env", "expect": "deny" },

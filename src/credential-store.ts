@@ -87,7 +87,11 @@ export function credentialStoreReason(command: string, policy?: SafetyPolicy, de
 const XTRACE_RE = /(?:^|[;&|\s])(?:set\s+-x|setopt\s+xtrace|SHELLOPTS=[^\s]*xtrace)\b/
 const PHONEBOOK_ENV_RE = /\bphonebook\s+use\s+\S+\s+--\s+(?:env|printenv|set)\b/
 const DOCKER_ENV_RE = /\bdocker\s+inspect\b[^\n]*\.Config\.Env\b/i
-const PRINTENV_RE = /(?:^|[;&|\s])(?:printenv|env)\s*(?:\|\s*grep\b|$|[;&|\n])/
+const PRINTENV_SAFE_KEY_ONLY_RE =
+  /^\s*printenv\s*\|\s*(?:awk\s+-F=\s*['"]\{print\s+\$1\}['"]|cut\s+-d=\s*-f1)\s*$/
+const PRINTENV_INVOCATION_RE = /(?:^|[;&|\s])printenv\b/
+const BARE_ENV_DUMP_RE =
+  /(?:^|[;&|\s])env\s*(?:\|\s*(?:grep|rg|awk|sed|sort|head|tail|cat|less|more)\b|$|[;&|\n])/
 
 export function envDumpReason(command: string, policy: SafetyPolicy): string | undefined {
   if (!policy.shell.blockEnvDumps) return undefined
@@ -95,6 +99,9 @@ export function envDumpReason(command: string, policy: SafetyPolicy): string | u
   if (XTRACE_RE.test(command)) return "shell xtrace risks credential exposure"
   if (PHONEBOOK_ENV_RE.test(command)) return "`phonebook use <key> -- env` exposes injected secret; use `phonebook list`"
   if (DOCKER_ENV_RE.test(command)) return "docker inspect .Config.Env dumps container secrets"
-  if (PRINTENV_RE.test(command)) return "bare env/printenv dump risks credential exposure"
+  if (PRINTENV_INVOCATION_RE.test(command) && !PRINTENV_SAFE_KEY_ONLY_RE.test(command)) {
+    return "printenv dump risks credential exposure"
+  }
+  if (BARE_ENV_DUMP_RE.test(command)) return "bare env/printenv dump risks credential exposure"
   return undefined
 }

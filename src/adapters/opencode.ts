@@ -1,7 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 import { recordAuditAsync } from "../audit.ts"
+import { credentialStoreReason, storeReason } from "../credential-store.ts"
 import { checkFile, checkShell, redactOutput, scrubOutputInPlace } from "../engine.ts"
+import {
+  commonDirFrom,
+  insideRepoCheckout as insideRepoCheckoutCore,
+  normalizePath,
+  pathAllowlisted as pathAllowlistedCore,
+  realPath as realPathCore,
+  repoScoped as repoScopedCore,
+  resolveRepoCommonDir,
+} from "../path-guard.ts"
 import { loadEffectivePolicy } from "../policy.ts"
+import { KEYCHAIN_DUMP_SHAPE, keychainDumpRefusal } from "../redact.ts"
+import { isMetadataOnly, pushesToProtectedBranch as pushesToProtectedBranchCore } from "../shell-guard.ts"
+import { splitSegments, stripProseHeredocs, tokenizeShell } from "../shell-parser.ts"
 import type { SafetyPolicy } from "../types.ts"
 
 const FILE_TOOLS = new Set(["read", "edit", "write", "patch"])
@@ -71,6 +84,75 @@ export function createOpenCodePlugin(overridePolicy?: SafetyPolicy) {
       })
     },
   }
+}
+
+// Legacy compatibility exports for repo security gates (e.g. test_allowlist_anchoring.py).
+function compatRoot(): string {
+  return process.env.PANDAOPS_REPO_ROOT || process.cwd()
+}
+
+const _compatPolicy = loadEffectivePolicy(compatRoot())
+
+export const REPO_COMMON_DIR = resolveRepoCommonDir(compatRoot())
+export const SECRET_PATH_ALLOWLIST = _compatPolicy.paths.repoAllowlist
+export const HARD_DENY_PATTERNS = _compatPolicy.paths.hardDenyPatterns.map((r) => ({
+  pattern: new RegExp(r.pattern, r.flags ?? ""),
+  reason: r.reason,
+}))
+export const SECRET_PATTERNS = _compatPolicy.paths.secretNamePatterns.map(
+  (r) => new RegExp(r.pattern, r.flags ?? ""),
+)
+export const DENY_PATTERNS = _compatPolicy.shell.denyPatterns.map((r) => ({
+  pattern: new RegExp(r.pattern, r.flags ?? ""),
+  reason: r.reason,
+}))
+export const SECRET_OUTPUT_PATTERNS = _compatPolicy.redaction.patterns.map(
+  (p) => new RegExp(p.pattern, p.flags?.includes("g") ? p.flags : `${p.flags ?? ""}g`),
+)
+export const KEYCHAIN_DUMP_REFUSAL = keychainDumpRefusal(_compatPolicy)
+export { KEYCHAIN_DUMP_SHAPE }
+
+export function pathAllowlisted(candidate: string): boolean {
+  return pathAllowlistedCore(candidate, SECRET_PATH_ALLOWLIST, compatRoot())
+}
+
+export function hardDenied(candidate: string): string | undefined {
+  const normalized = normalizePath(candidate)
+  return HARD_DENY_PATTERNS.find(({ pattern }) => pattern.test(normalized))?.reason
+}
+
+export function insideRepoCheckout(candidate: string): boolean {
+  return insideRepoCheckoutCore(candidate, compatRoot())
+}
+
+export function realPath(candidate: string, cwd = compatRoot()): string {
+  return realPathCore(candidate, cwd)
+}
+
+export function repoScoped(fragment: string, cwd = compatRoot()): string {
+  return repoScopedCore(fragment, cwd)
+}
+
+export function blocked(command: string) {
+  return checkShell(command, { cwd: compatRoot(), policy: _compatPolicy })
+}
+
+export function redact(value: unknown): unknown {
+  return redactOutput(value, _compatPolicy)
+}
+
+export function pushesToProtectedBranch(command: string): boolean {
+  return pushesToProtectedBranchCore(command, _compatPolicy, compatRoot())
+}
+
+export {
+  commonDirFrom,
+  credentialStoreReason,
+  isMetadataOnly,
+  splitSegments,
+  storeReason,
+  stripProseHeredocs,
+  tokenizeShell,
 }
 
 export default createOpenCodePlugin()

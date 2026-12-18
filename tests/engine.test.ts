@@ -80,3 +80,46 @@ describe("monotonic policy merge", () => {
     assert.equal(merged.redaction.enabled, true)
   })
 })
+
+function validateAgainstSchema(node: unknown, schemaNode: any, path = "$") {
+  if (schemaNode.type === "object") {
+    assert.equal(typeof node, "object", `${path} must be object`)
+    assert.ok(node !== null && !Array.isArray(node), `${path} must not be null/array`)
+    const obj = node as Record<string, unknown>
+    const props = schemaNode.properties ?? {}
+    for (const req of schemaNode.required ?? []) {
+      assert.ok(req in obj, `${path}.${req} is required`)
+    }
+    if (schemaNode.additionalProperties === false) {
+      for (const k of Object.keys(obj)) {
+        assert.ok(k in props, `${path}.${k} is not allowed by schema`)
+      }
+    }
+    for (const [k, v] of Object.entries(obj)) {
+      if (props[k]) validateAgainstSchema(v, props[k], `${path}.${k}`)
+    }
+  } else if (schemaNode.type === "array") {
+    assert.ok(Array.isArray(node), `${path} must be array`)
+    if (schemaNode.items) {
+      for (let i = 0; i < (node as unknown[]).length; i++) {
+        validateAgainstSchema((node as unknown[])[i], schemaNode.items, `${path}[${i}]`)
+      }
+    }
+  } else if (schemaNode.type === "string") {
+    assert.equal(typeof node, "string", `${path} must be string`)
+  } else if (schemaNode.type === "boolean") {
+    assert.equal(typeof node, "boolean", `${path} must be boolean`)
+  } else if (schemaNode.type === "integer") {
+    assert.ok(Number.isInteger(node), `${path} must be integer`)
+  }
+}
+
+describe("preset JSON Schema validation", () => {
+  const schema = JSON.parse(readFileSync(new URL("../schemas/safety-policy.schema.json", import.meta.url), "utf8"))
+  for (const preset of ["default.json", "infra-homelab.example.json", "phonebook.example.json"]) {
+    it(`validates presets/${preset}`, () => {
+      const data = JSON.parse(readFileSync(new URL(`../presets/${preset}`, import.meta.url), "utf8"))
+      validateAgainstSchema(data, schema)
+    })
+  }
+})
