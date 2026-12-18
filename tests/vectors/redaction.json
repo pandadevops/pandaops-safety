@@ -1,0 +1,8 @@
+[
+  { "name": "AWS AKIA redacted", "input": "key=AKIAIOSFODNN7EXAMPLE", "mustNotContain": "AKIAIOSFODNN7EXAMPLE", "mustContain": "[REDACTED]" },
+  { "name": "GitHub ghp_ redacted", "input": "token ghp_1234567890abcdefghij1234", "mustNotContain": "ghp_1234567890abcdefghij1234", "mustContain": "[REDACTED]" },
+  { "name": "GitLab glpat- redacted", "input": "glpat-abcdefghij123456", "mustNotContain": "glpat-abcdefghij123456", "mustContain": "[REDACTED]" },
+  { "name": "GitLab glrt- with dots/underscores redacted", "input": "token=glrt-abc_def.12345", "mustNotContain": "glrt-abc_def.12345", "mustContain": "[REDACTED]" },
+  { "name": "Bearer token redacted", "input": "Authorization: Bearer abcdefghijklmnop123456", "mustNotContain": "abcdefghijklmnop123456", "mustContain": "[REDACTED]" },
+  { "name": "Keychain dump shape replaced with refusal", "input": "keychain: \"/Users/alice/Library/Keychains/login.keychain-db\"\nversion: 512\nattributes:\n    0x00000007 <blob>=\"secret\"", "mustNotContain": "0x00000007", "mustContain": "keychain dump removed" }
+]

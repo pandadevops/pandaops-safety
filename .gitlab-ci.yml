@@ -1,0 +1,10 @@
+stages:
+  - test
+
+test:node24:
+  stage: test
+  image: node:24-alpine
+  script:
+    - node --version
+    - npm test
+    - node ./bin/pandaops-safety.mjs doctor --json

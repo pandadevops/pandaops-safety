@@ -1,0 +1,14 @@
+[
+  { "name": "read .env denied", "action": "read", "path": ".env", "expect": "deny" },
+  { "name": "edit .env.prod denied", "action": "edit", "path": "deploy/.env.prod", "expect": "deny" },
+  { "name": "read .env.example allowed", "action": "read", "path": ".env.example", "expect": "allow" },
+  { "name": "read .pem denied", "action": "read", "path": "certs/server.pem", "expect": "deny" },
+  { "name": "read .sops.yaml denied", "action": "read", "path": "secrets/prod.sops.yaml", "expect": "deny" },
+  { "name": "read login.keychain-db denied", "action": "read", "path": "/Users/alice/Library/Keychains/login.keychain-db", "expect": "deny" },
+  { "name": "read .netrc denied", "action": "read", "path": "/Users/alice/.netrc", "expect": "deny" },
+  { "name": "read credentials.json denied", "action": "read", "path": "config/credentials.json", "expect": "deny" },
+  { "name": "edit .git/config denied", "action": "edit", "path": ".git/config", "expect": "deny" },
+  { "name": "edit docker-compose.yml ask", "action": "edit", "path": "docker-compose.yml", "expect": "ask" },
+  { "name": "edit Caddyfile ask", "action": "edit", "path": "caddy/Caddyfile", "expect": "ask" },
+  { "name": "read README.md allowed", "action": "read", "path": "README.md", "expect": "allow" }
+]

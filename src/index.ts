@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: Apache-2.0
+export { default } from "./adapters/opencode.ts"
+export { createOpenCodePlugin } from "./adapters/opencode.ts"
+export { handleHookPayload } from "./adapters/hook-cli.ts"
+export { checkFile, checkShell, checkTool, redactOutput, scanSecretShapes, scrubOutputInPlace } from "./engine.ts"
+export { integrate } from "./integrate.ts"
+export { findRepoPolicyPath, loadDefaultPolicy, loadEffectivePolicy, mergePolicy, userPolicyPath } from "./policy.ts"
+export { detectSecretShapeHits, KEYCHAIN_DUMP_SHAPE, keychainDumpRefusal, redact, scrubInPlace } from "./redact.ts"
+export { evaluateShell, forcePushReason, isMetadataOnly, pushesToProtectedBranch } from "./shell-guard.ts"
+export { credentialStoreReason, envDumpReason, storeReason } from "./credential-store.ts"
+export { collectInvocations, optionReadings, splitSegments, stripProseHeredocs, substitutionBodies, tokenizeShell } from "./shell-parser.ts"
+export { evaluateFile, insideRepoCheckout, pathAllowlisted, realPath, repoScoped } from "./path-guard.ts"
+export type * from "./types.ts"

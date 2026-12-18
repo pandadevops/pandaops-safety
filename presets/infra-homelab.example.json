@@ -1,0 +1,20 @@
+{
+  "$schema": "../schemas/safety-policy.schema.json",
+  "schemaVersion": 1,
+  "shell": {
+    "mirrorRemotePattern": "^(mirror|canon|local)[-_]",
+    "pipelinePolling": {
+      "enabled": true,
+      "canonicalWaiter": "scripts/pipeline-wait",
+      "extraPatterns": [
+        "\\b(?:glab|gitlab)\\s+(?:ci\\s+(?:status|get|view|list)\\b|pipeline\\s+(?:status|view|show|wait))"
+      ]
+    }
+  },
+  "paths": {
+    "rules": [
+      { "action": "edit", "resource": "scripts/deploy-*", "effect": "ask", "reason": "deploy script edit" },
+      { "action": "edit", "resource": "hosts/*", "effect": "ask", "reason": "host config edit" }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+# Changelog
+
+## 0.1.0 (2026-12-18)
+
+- Initial standalone Apache-2.0 release of `@pandaops/safety`.
+- Zero-dependency TypeScript core: resolved-argv credential-store guard, git common-dir repo anchoring, destination-refspec protected-branch push guard, prose heredoc stripping, metadata-only exemption, and output redaction with keychain-dump backstop.
+- Adapters for OpenCode V2 (`shell.create.before`, `tool.execute.before`, `tool.execute.after` in-place scrubbing), Antigravity (`agy`), Claude Code, and Codex, plus `pandaops-safety integrate`.
+- Draft 2020-12 JSON Schema (`schemas/safety-policy.schema.json`), starter presets, and conformance/anchoring/adapter/value-free test suite.

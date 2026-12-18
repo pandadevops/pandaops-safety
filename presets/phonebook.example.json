@@ -1,0 +1,15 @@
+{
+  "$schema": "../schemas/safety-policy.schema.json",
+  "schemaVersion": 1,
+  "refusalHint": "Consume a value without printing it: `phonebook use <name> -- <cmd>`. To learn WHERE a secret lives without its value: `phonebook where <host>`.",
+  "paths": {
+    "repoAllowlist": [
+      "secrets-manifest.yaml",
+      "secrets-manifest-canaries.example.yaml",
+      "docs/security/",
+      "docs/security",
+      "tests/security/",
+      "tests/security"
+    ]
+  }
+}

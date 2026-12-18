@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pandadevops/pandaops-safety/schemas/safety-policy.schema.json",
+  "title": "pandaops-safety Policy",
+  "description": "Declarative policy and overlay schema for @pandaops/safety.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "auditLogPath": { "type": "string", "minLength": 1 },
+    "refusalHint": { "type": "string" },
+    "shell": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "denyPatterns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "pattern", "reason"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "pattern": { "type": "string" },
+              "flags": { "type": "string" },
+              "reason": { "type": "string" },
+              "hint": { "type": "string" }
+            }
+          }
+        },
+        "protectedBranches": { "type": "array", "items": { "type": "string" } },
+        "exemptRepos": { "type": "array", "items": { "type": "string" } },
+        "mirrorRemotePattern": { "type": "string" },
+        "allowMainPushEnvOverride": { "type": "boolean" },
+        "forcePushMode": { "type": "string", "enum": ["deny", "allow-inline-override"] },
+        "blockArgvTokens": { "type": "boolean" },
+        "argvTokenSelfRefAllowlist": { "type": "array", "items": { "type": "string" } },
+        "blockEnvDumps": { "type": "boolean" },
+        "allowLeakOkOverride": { "type": "boolean" },
+        "credentialStores": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "extraSafeSecuritySubcommands": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "pipelinePolling": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "canonicalWaiter": { "type": "string" },
+            "extraPatterns": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "paths": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hardDenyPatterns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "pattern", "reason"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "pattern": { "type": "string" },
+              "flags": { "type": "string" },
+              "reason": { "type": "string" }
+            }
+          }
+        },
+        "secretNamePatterns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "pattern", "reason"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "pattern": { "type": "string" },
+              "flags": { "type": "string" },
+              "reason": { "type": "string" }
+            }
+          }
+        },
+        "repoAllowlist": { "type": "array", "items": { "type": "string" } },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["action", "resource", "effect"],
+            "additionalProperties": false,
+            "properties": {
+              "action": { "type": "string", "enum": ["read", "edit", "shell"] },
+              "resource": { "type": "string" },
+              "effect": { "type": "string", "enum": ["allow", "ask", "deny"] },
+              "reason": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "redaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "keychainDumpBackstop": { "type": "boolean" },
+        "patterns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "pattern"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "pattern": { "type": "string" },
+              "flags": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

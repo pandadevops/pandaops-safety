@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "refusalHint": "Use your secret manager's value-free injection path (e.g. `phonebook use <name> -- <cmd>`) instead of printing secrets.",
+  "shell": {
+    "denyPatterns": [
+      {
+        "id": "rm-rf",
+        "pattern": "\\brm\\s+-[a-z]*r[a-z]*f[a-z]*\\b|\\brm\\s+-[a-z]*f[a-z]*r[a-z]*\\b",
+        "flags": "i",
+        "reason": "recursive forced removal"
+      },
+      {
+        "id": "git-reset-hard",
+        "pattern": "\\bgit\\s+reset\\s+--hard\\b",
+        "flags": "i",
+        "reason": "hard Git reset"
+      },
+      {
+        "id": "git-clean-f",
+        "pattern": "\\bgit\\s+clean\\s+-[^\\n]*\\bf",
+        "flags": "i",
+        "reason": "destructive Git clean"
+      },
+      {
+        "id": "git-branch-force-delete",
+        "pattern": "\\bgit\\s+branch\\s+-D\\b",
+        "flags": "",
+        "reason": "permanent branch deletion"
+      },
+      {
+        "id": "docker-prune",
+        "pattern": "\\bdocker\\s+(?:system|volume)\\s+prune\\b",
+        "flags": "i",
+        "reason": "Docker prune"
+      },
+      {
+        "id": "terraform-destroy",
+        "pattern": "\\bterraform\\s+destroy\\b",
+        "flags": "i",
+        "reason": "Terraform destroy"
+      },
+      {
+        "id": "kubectl-delete",
+        "pattern": "\\bkubectl\\s+delete\\b",
+        "flags": "i",
+        "reason": "Kubernetes deletion"
+      },
+      {
+        "id": "curl-pipe-shell",
+        "pattern": "\\bcurl\\b[^\\n|]*\\|\\s*(?:ba|z)?sh\\b",
+        "flags": "i",
+        "reason": "download-to-shell pipe"
+      },
+      {
+        "id": "shell-env-file",
+        "pattern": "(?:^|[^.\\w])\\.env(?!\\.example\\b)(?:\\.[\\w.-]+)?\\b",
+        "flags": "i",
+        "reason": "secret environment file access"
+      }
+    ],
+    "protectedBranches": ["main", "master", "staging", "develop", "release"],
+    "exemptRepos": [],
+    "allowMainPushEnvOverride": false,
+    "forcePushMode": "deny",
+    "blockArgvTokens": true,
+    "argvTokenSelfRefAllowlist": [
+      "CHANGELOG\\.md",
+      "SECURITY\\.md",
+      "\\.env\\.example"
+    ],
+    "blockEnvDumps": true,
+    "allowLeakOkOverride": false,
+    "credentialStores": {
+      "enabled": true,
+      "extraSafeSecuritySubcommands": []
+    },
+    "pipelinePolling": {
+      "enabled": true,
+      "extraPatterns": []
+    }
+  },
+  "paths": {
+    "hardDenyPatterns": [
+      {
+        "id": "dotenv-file",
+        "pattern": "(?:^|[\\\\/])[^\\n]*\\.env(?:\\.(?!example\\b)[\\w.-]+)?$",
+        "flags": "i",
+        "reason": "secret environment file"
+      },
+      {
+        "id": "private-key-cert",
+        "pattern": "(?:^|[\\\\/])[^\\n]*\\.(?:pem|key|p12|pfx)$",
+        "flags": "i",
+        "reason": "private key / certificate material"
+      },
+      {
+        "id": "sops-encrypted",
+        "pattern": "\\.sops\\.ya?ml$",
+        "flags": "i",
+        "reason": "sops-encrypted secret material"
+      },
+      {
+        "id": "keychain-db",
+        "pattern": "(?:^|[\\\\/])[^\\n]*\\.keychain(?:-db)?$",
+        "flags": "i",
+        "reason": "keychain database (stores every secret)"
+      },
+      {
+        "id": "keychain-dir",
+        "pattern": "(?:^|[\\\\/])library\\/keychains\\/",
+        "flags": "i",
+        "reason": "keychain database directory"
+      },
+      {
+        "id": "keychain-sidecar",
+        "pattern": "(?:^|[\\\\/])[^\\n]*\\._[^\\n]*keychain[^\\n]*$",
+        "flags": "i",
+        "reason": "keychain sidecar (System keychain material)"
+      },
+      {
+        "id": "netrc-file",
+        "pattern": "(?:^|\\/)\\.?_?netrc$",
+        "flags": "i",
+        "reason": "plaintext credential file"
+      }
+    ],
+    "secretNamePatterns": [
+      {
+        "id": "credentials-filename",
+        "pattern": "(?:^|[\\\\/])[^\\n]*(?:credentials)[^\\n]*$",
+        "flags": "i",
+        "reason": "credential file"
+      }
+    ],
+    "repoAllowlist": [],
+    "rules": [
+      { "action": "edit", "resource": ".git/*", "effect": "deny", "reason": "git internals edit" },
+      { "action": "edit", "resource": "docker-compose.yml", "effect": "ask", "reason": "infra config edit" },
+      { "action": "edit", "resource": "docker-compose*.yml", "effect": "ask", "reason": "infra config edit" },
+      { "action": "edit", "resource": "Caddyfile", "effect": "ask", "reason": "infra config edit" },
+      { "action": "edit", "resource": "nginx*.conf", "effect": "ask", "reason": "infra config edit" },
+      { "action": "edit", "resource": "*.tf", "effect": "ask", "reason": "infra config edit" },
+      { "action": "edit", "resource": "k8s/*", "effect": "ask", "reason": "infra config edit" },
+      { "action": "edit", "resource": "manifests/*", "effect": "ask", "reason": "infra config edit" },
+      { "action": "edit", "resource": "deploy/*", "effect": "ask", "reason": "infra config edit" },
+      { "action": "edit", "resource": ".gitlab-ci.yml", "effect": "ask", "reason": "CI config edit" },
+      { "action": "edit", "resource": ".github/workflows/*", "effect": "ask", "reason": "CI workflow edit" }
+    ]
+  },
+  "redaction": {
+    "enabled": true,
+    "keychainDumpBackstop": true,
+    "patterns": [
+      { "id": "aws-access-key", "pattern": "\\b(?:AKIA|ASIA)[A-Z0-9]{16}\\b", "flags": "g" },
+      { "id": "github-token", "pattern": "\\bgh[pousr]_[A-Za-z0-9_]{20,}\\b", "flags": "g" },
+      { "id": "gitlab-pat", "pattern": "\\bglpat-[A-Za-z0-9_-]{12,}\\b", "flags": "g" },
+      { "id": "gitlab-runner", "pattern": "\\bglrt-[^\"\\s'`,;)]+", "flags": "g" },
+      { "id": "slack-token", "pattern": "\\bxox[baprs]-[A-Za-z0-9-]{12,}\\b", "flags": "g" },
+      { "id": "anthropic-key", "pattern": "\\bsk-ant-[A-Za-z0-9_-]{16,}\\b", "flags": "g" },
+      { "id": "bearer-token", "pattern": "\\bBearer\\s+[A-Za-z0-9._~+/=-]{16,}\\b", "flags": "gi" },
+      { "id": "kv-secret", "pattern": "\\b(?:api[_-]?key|token|secret|password)\\s*[:=]\\s*[^\\s\"']+", "flags": "gi" }
+    ]
+  }
+}
