@@ -1,9 +1,15 @@
 stages:
   - test
 
+default:
+  tags:
+    - vm2-arm64-mirror
+
 test:node24:
   stage: test
   image: node:24-alpine
+  before_script:
+    - apk add --no-cache git
   script:
     - node --version
     - npm test
