@@ -9,8 +9,8 @@
   },
   "dependencies": {},
   "bin": {
-    "pandaops-safety": "./bin/pandaops-safety.mjs",
-    "pandadevops-safety": "./bin/pandaops-safety.mjs"
+    "pandaops-safety": "bin/pandaops-safety.mjs",
+    "pandadevops-safety": "bin/pandaops-safety.mjs"
   },
   "publishConfig": {
     "access": "public"
@@ -47,6 +47,6 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/pandadevops/pandaops-safety.git"
+    "url": "git+https://github.com/pandadevops/pandaops-safety.git"
   }
 }
