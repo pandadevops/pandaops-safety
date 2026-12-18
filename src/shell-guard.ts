@@ -3,7 +3,7 @@ import { realpathSync } from "node:fs"
 import { basename } from "node:path"
 import { credentialStoreReason, envDumpReason } from "./credential-store.ts"
 import { globMatch } from "./path-guard.ts"
-import { stripProseHeredocs } from "./shell-parser.ts"
+import { stripProseCommandArgs, stripProseHeredocs } from "./shell-parser.ts"
 import type { RuleMatch, SafetyPolicy } from "./types.ts"
 
 const METADATA_VERBS = new Set(["stat", "chmod", "ls", "dir", "readlink", "realpath"])
@@ -176,7 +176,9 @@ export function evaluateShell(
     return undefined
   }
 
-  const pollReason = pipelinePollReason(cleaned, policy)
+  const proseStripped = stripProseCommandArgs(cleaned)
+
+  const pollReason = pipelinePollReason(proseStripped, policy)
   if (pollReason) {
     return {
       effect: "deny",
@@ -188,7 +190,7 @@ export function evaluateShell(
 
   for (const rule of policy.shell.denyPatterns) {
     const re = new RegExp(rule.pattern, rule.flags ?? "")
-    if (re.test(cleaned)) {
+    if (re.test(proseStripped)) {
       return {
         effect: "deny",
         ruleId: rule.id,
@@ -199,7 +201,7 @@ export function evaluateShell(
   }
 
   for (const rule of policy.paths.rules) {
-    if (rule.action === "shell" && globMatch(cleaned, rule.resource)) {
+    if (rule.action === "shell" && globMatch(proseStripped, rule.resource)) {
       return {
         effect: rule.effect,
         ruleId: `shell-rule:${rule.resource}`,

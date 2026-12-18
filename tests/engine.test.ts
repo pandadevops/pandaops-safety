@@ -169,3 +169,38 @@ describe("pipeline trigger and canonical waiter basename", () => {
     assert.equal(res?.effect ?? "allow", "allow")
   })
 })
+
+describe("prose command argument stripping", () => {
+  it("allows quoted prose mentioning .env or destructive phrases in bd/git/glab/gh commands", () => {
+    const allowedCommands = [
+      'cd /Users/d8vee/infra-manager && bd comments add pan-1drqi "2026-12-18 17:42 CST — ... Pi5 staging uses host-local staging.env; VM2 uses host-local .env ..." && bd close pan-1drqi --reason "Scoped 4 vars; .env confirmed"',
+      'git commit -m "fix .env guard and rm -rf handling"',
+      'git -C /repo tag -a v1.0 -m "handles .env and git reset --hard"',
+      'glab mr create --title "guard .env" --description "fix rm -rf"',
+      'gh pr comment 12 --body "checked staging.env"',
+    ]
+    for (const cmd of allowedCommands) {
+      const res = checkShell(cmd, { policy })
+      assert.equal(res?.effect ?? "allow", "allow", `expected allow for: ${cmd}, got ${res?.ruleId}: ${res?.reason}`)
+    }
+  })
+
+  it("remains fail-closed on substitutions, literal tokens, file flags, redirects, chained commands, and wrappers", () => {
+    const deniedCommands = [
+      'bd comments add pan-1 "$(cat .env)"',
+      'bd comments add pan-1 "`cat .env`"',
+      'bd comments add pan-1 "glpat-abcdef1234567890"',
+      'git commit -F ".env"',
+      'git commit --file=".env"',
+      'gh pr create --body-file ".env"',
+      'bd comments add pan-1 "ok" < .env',
+      'bd comments add pan-1 "ok" && cat .env',
+      'cat ".env"',
+      'sh -c \'bd comments add pan-1 "ok" && cat .env\'',
+    ]
+    for (const cmd of deniedCommands) {
+      const res = checkShell(cmd, { policy })
+      assert.equal(res?.effect, "deny", `expected deny for: ${cmd}`)
+    }
+  })
+})

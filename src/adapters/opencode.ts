@@ -18,6 +18,7 @@ import { splitSegments, stripProseHeredocs, tokenizeShell } from "../shell-parse
 import type { SafetyPolicy } from "../types.ts"
 
 const FILE_TOOLS = new Set(["read", "edit", "write", "patch"])
+const SHELL_TOOLS = new Set(["shell", "bash"])
 
 export interface OpenCodeContext {
   shell: {
@@ -51,8 +52,27 @@ export function createOpenCodePlugin(overridePolicy?: SafetyPolicy) {
       })
 
       await ctx.tool.hook("execute.before", async (event) => {
-        if (!FILE_TOOLS.has(event.tool)) return
         const input = (event.input ?? {}) as Record<string, unknown>
+        if (SHELL_TOOLS.has(event.tool)) {
+          const command = String(input.command ?? "")
+          if (!command) return
+          const policy = overridePolicy ?? loadEffectivePolicy(process.cwd())
+          const match = checkShell(command, { cwd: process.cwd(), policy })
+          if (!match || match.effect !== "deny") return
+          await recordAuditAsync(
+            {
+              harness: "opencode",
+              event: "tool.execute.before",
+              decision: match.effect,
+              ruleId: match.ruleId,
+              reason: match.reason,
+              inputLength: command.length,
+            },
+            policy,
+          )
+          throw new Error(`[pandaops.safety] ${match.reason}`)
+        }
+        if (!FILE_TOOLS.has(event.tool)) return
         const candidate = String(input.filePath ?? input.path ?? input.target ?? "")
         if (!candidate) return
         const action = event.tool === "read" ? "read" : "edit"
