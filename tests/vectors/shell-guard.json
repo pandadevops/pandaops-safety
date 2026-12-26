@@ -34,5 +34,9 @@
   { "name": "set -x blocked", "command": "set -x && echo hello", "expect": "deny" },
   { "name": "phonebook use -- env blocked", "command": "phonebook use my-key -- env", "expect": "deny" },
   { "name": "argv literal glpat- blocked", "command": "curl -H 'PRIVATE-TOKEN: glpat-abcdefghijklmnop' https://example.com", "expect": "deny" },
-  { "name": "argv literal AKIA blocked", "command": "echo AKIAIOSFODNN7EXAMPLE", "expect": "deny" }
+  { "name": "argv literal AKIA blocked", "command": "echo AKIAIOSFODNN7EXAMPLE", "expect": "deny" },
+  { "name": "gitlab-runner list blocked", "command": "gitlab-runner list", "expect": "deny" },
+  { "name": "gitlab-runner verify allowed", "command": "gitlab-runner verify", "expect": "allow" },
+  { "name": "phonebook use heredoc stdin collision blocked", "command": "phonebook use my-key -- python3 <<'EOF'\nimport sys\nEOF", "expect": "deny" },
+  { "name": "phonebook use -c allowed", "command": "phonebook use my-key -- python3 -c \"import sys; print(len(sys.stdin.read()))\"", "expect": "allow" }
 ]
