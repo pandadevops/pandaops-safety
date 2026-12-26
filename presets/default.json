@@ -56,6 +56,18 @@
         "pattern": "(?:^|[^.\\w])\\.env(?!\\.example\\b)(?:\\.[\\w.-]+)?\\b",
         "flags": "i",
         "reason": "secret environment file access"
+      },
+      {
+        "id": "gitlab-runner-list",
+        "pattern": "\\bgitlab-runner\\s+list\\b",
+        "flags": "i",
+        "reason": "gitlab-runner list dumps runner tokens to stdout; use gitlab-runner verify or the runners API"
+      },
+      {
+        "id": "phonebook-use-heredoc-stdin",
+        "pattern": "\\bphonebook\\s+use\\b[^\\n]*<<",
+        "flags": "",
+        "reason": "phonebook use injects secrets on stdin which collides with heredoc <<; pass code via -c or a script file"
       }
     ],
     "protectedBranches": ["main", "master", "staging", "develop", "release"],
