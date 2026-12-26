@@ -50,6 +50,34 @@ describe("hook-cli adapter", () => {
     assert.ok(!logContent.includes("dump-keychain"), "audit log must never store raw commands")
   })
 
+  it("returns empty JSON object for Antigravity PostToolUse clean allow", () => {
+    const policy = loadDefaultPolicy()
+
+    const viaToolCall = handleHookPayload(
+      "post-tool",
+      JSON.stringify({
+        toolCall: { name: "read_file", args: { Path: "README.md" } },
+        tool_response: "plain README contents",
+      }),
+      policy,
+    )
+    assert.equal(viaToolCall.exitCode, 0)
+    assert.equal(viaToolCall.stdout, "{}")
+    assert.equal("decision" in JSON.parse(viaToolCall.stdout), false)
+
+    const viaToolName = handleHookPayload(
+      "post-tool",
+      JSON.stringify({
+        tool_name: "run_command",
+        tool_response: "ok",
+      }),
+      policy,
+    )
+    assert.equal(viaToolName.exitCode, 0)
+    assert.equal(viaToolName.stdout, "{}")
+    assert.equal("decision" in JSON.parse(viaToolName.stdout), false)
+  })
+
   it("handles Claude/Codex PreToolUse and value-free PostToolUse", () => {
     const logDir = makeTmp()
     process.env.PANDAOPS_SAFETY_AUDIT_LOG = join(logDir, "events.jsonl")

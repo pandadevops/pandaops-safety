@@ -112,7 +112,7 @@ export function handleHookPayload(
   const hits = scanSecretShapes(outputText, policy)
   if (hits.length === 0) {
     if (harness === "agy") {
-      return { stdout: JSON.stringify({ decision: "allow" }), exitCode: 0 }
+      return { stdout: JSON.stringify({}), exitCode: 0 }
     }
     return { stdout: "", exitCode: 0 }
   }
