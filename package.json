@@ -1,13 +1,16 @@
 {
   "name": "@pandadevops/safety",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Zero-dependency cross-harness agent safety engine: resolved-argv credential-store guard, repo-anchored path policy, protected-branch refspec guard, and output redaction.",
   "license": "Apache-2.0",
   "type": "module",
   "engines": {
     "node": ">=22.18.0"
   },
-  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^5.8.0"
+  },
   "bin": {
     "pandaops-safety": "bin/pandaops-safety.mjs",
     "pandadevops-safety": "bin/pandaops-safety.mjs"
@@ -16,18 +19,33 @@
     "access": "public"
   },
   "exports": {
-    ".": "./src/index.ts",
-    "./opencode": "./src/adapters/opencode.ts",
-    "./engine": "./src/engine.ts",
-    "./policy": "./src/policy.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./opencode": {
+      "types": "./dist/adapters/opencode.d.ts",
+      "default": "./dist/adapters/opencode.js"
+    },
+    "./engine": {
+      "types": "./dist/engine.d.ts",
+      "default": "./dist/engine.js"
+    },
+    "./policy": {
+      "types": "./dist/policy.d.ts",
+      "default": "./dist/policy.js"
+    }
   },
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
     "test": "node --test tests/*.test.ts",
+    "test:pack": "node scripts/smoke-pack.mjs",
     "check": "node ./bin/pandaops-safety.mjs doctor"
   },
   "files": [
     "bin/",
-    "src/",
+    "dist/",
     "presets/",
     "schemas/",
     "skills/",

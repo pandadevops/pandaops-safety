@@ -35,7 +35,10 @@ jobs:
           TAG_VER="${GITHUB_REF_NAME#v}"
           PKG_VER="$(node -p 'require("./package.json").version')"
           test "$TAG_VER" = "$PKG_VER" || { echo "Tag $TAG_VER != package.json $PKG_VER"; exit 1; }
+      - run: npm ci
+      - run: npm run build
       - run: npm test
+      - run: npm run test:pack
       - run: node ./bin/pandaops-safety.mjs doctor --json
       - name: Stage publish to npm (OIDC Trusted Publishing)
         run: npm stage publish --access public

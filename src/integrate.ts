@@ -41,14 +41,19 @@ function integrateOpenCode(opts: Required<Pick<IntegrateOptions, "dryRun" | "hom
   }
 
   const safetyTs = join(pluginsDir, "safety.ts")
-  const adapterPath = join(opts.packageRoot, "src", "adapters", "opencode.ts")
+  const distAdapter = join(opts.packageRoot, "dist", "adapters", "opencode.js")
+  const srcAdapter = join(opts.packageRoot, "src", "adapters", "opencode.ts")
+  const adapterPath = existsSync(distAdapter) ? distAdapter : srcAdapter
+  const adapterLabel = existsSync(distAdapter)
+    ? "pandaops-safety/dist/adapters/opencode.js"
+    : "pandaops-safety/src/adapters/opencode.ts"
   const shimContent =
     `// Managed by pandaops-safety integrate\n` +
     `export { default } from ${JSON.stringify(adapterPath)}\n` +
     `export * from ${JSON.stringify(adapterPath)}\n`
 
   if (opts.dryRun) {
-    actions.push(`[dry-run] write ${safetyTs} (thin wrapper -> pandaops-safety/src/adapters/opencode.ts)`)
+    actions.push(`[dry-run] write ${safetyTs} (thin wrapper -> ${adapterLabel})`)
   } else {
     writeFileSync(safetyTs, shimContent, "utf8")
     actions.push(`wrote ${safetyTs}`)

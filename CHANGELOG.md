@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.5 (2026-12-26)
+
+- Add `tsc -p tsconfig.build.json` build emitting `dist/*.js` + `dist/*.d.ts` (zero runtime dependencies, `typescript` devDependency only) so `@pandadevops/safety` works under `npm install -g` / `npx` / `node_modules` on Node 22.18+/24 (`ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING`, `pan-bnl9i`).
+- Point `bin/pandaops-safety.mjs` and `package.json` `exports` at `dist/`, update `integrateOpenCode` to prefer `dist/adapters/opencode.js` with fallback to `src/adapters/opencode.ts`, and add `scripts/smoke-pack.mjs` tarball-in-`node_modules` smoke test to CI and release workflows.
+- Emit `{}` for Antigravity (`agy`) `PostToolUse` clean allow (protojson compatibility, MR `!6`).
+
+## 0.1.4 (2026-12-18)
+
+- Fix OpenCode `tool.execute.before` shell hook (`SHELL_TOOLS`) and prose command argument stripping.
+
 ## 0.1.3 (2026-12-18)
 
 - Wire GitHub Actions OIDC Trusted Publishing (`release.yml` using `npm stage publish --access public`), normalize `package.json` `bin` and `repository.url`, and upgrade GitHub Actions to `checkout@v6` / `setup-node@v6`.
