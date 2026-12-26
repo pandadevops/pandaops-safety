@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.6 (2026-12-26)
+
+- Add proactive `denyPatterns` for `gitlab-runner list` (token dump to stdout) and `phonebook use ... <<` heredoc stdin collisions (`MR !8`, `pan-l1b65`).
+- Emit `{ overwriteResult }` for Antigravity (`agy`) `PostToolUse` secret-shape warnings to match the documented protojson contract (`MR !9`, `pan-qsj7s`).
+
 ## 0.1.5 (2026-12-26)
 
 - Add `tsc -p tsconfig.build.json` build emitting `dist/*.js` + `dist/*.d.ts` (zero runtime dependencies, `typescript` devDependency only) so `@pandadevops/safety` works under `npm install -g` / `npx` / `node_modules` on Node 22.18+/24 (`ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING`, `pan-bnl9i`).
