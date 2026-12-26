@@ -76,6 +76,24 @@ describe("hook-cli adapter", () => {
     assert.equal(viaToolName.exitCode, 0)
     assert.equal(viaToolName.stdout, "{}")
     assert.equal("decision" in JSON.parse(viaToolName.stdout), false)
+
+    const logDir = makeTmp()
+    process.env.PANDAOPS_SAFETY_AUDIT_LOG = join(logDir, "events.jsonl")
+    const fakeToken = "ghp_1234567890abcdefghijklmnop"
+    const warnRes = handleHookPayload(
+      "post-tool",
+      JSON.stringify({
+        toolCall: { name: "run_command", args: { CommandLine: "echo ok" } },
+        tool_response: `leaked ${fakeToken}`,
+      }),
+      policy,
+    )
+    assert.equal(warnRes.exitCode, 0)
+    const warnParsed = JSON.parse(warnRes.stdout)
+    assert.ok(warnParsed.overwriteResult.includes("github-token@"))
+    assert.ok(!warnParsed.overwriteResult.includes(fakeToken), "PostToolUse warning must be value-free")
+    assert.equal("decision" in warnParsed, false)
+    assert.equal("reason" in warnParsed, false)
   })
 
   it("handles Claude/Codex PreToolUse and value-free PostToolUse", () => {

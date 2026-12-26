@@ -133,7 +133,7 @@ export function handleHookPayload(
   const msg = `[pandaops.safety] Potential secret shape(s) in tool output (${summary}). Never echo or persist raw credentials.`
 
   if (harness === "agy") {
-    return { stdout: JSON.stringify({ decision: "allow", reason: msg }), exitCode: 0 }
+    return { stdout: JSON.stringify({ overwriteResult: msg }), exitCode: 0 }
   }
 
   return {
