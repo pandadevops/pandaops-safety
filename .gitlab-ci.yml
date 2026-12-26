@@ -12,5 +12,8 @@ test:node24:
     - apk add --no-cache git
   script:
     - node --version
+    - npm ci
+    - npm run build
     - npm test
+    - npm run test:pack
     - node ./bin/pandaops-safety.mjs doctor --json

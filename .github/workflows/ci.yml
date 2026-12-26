@@ -17,5 +17,8 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
       - run: node --version
+      - run: npm ci
+      - run: npm run build
       - run: npm test
+      - run: npm run test:pack
       - run: node ./bin/pandaops-safety.mjs doctor --json
