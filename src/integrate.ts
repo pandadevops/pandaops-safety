@@ -92,11 +92,11 @@ function integrateAgy(opts: Required<Pick<IntegrateOptions, "dryRun" | "homeDir"
     "pandaops-safety": {
       PreToolUse: [
         {
-          matcher: "run_command|read_file|edit_file|write_file",
+          matcher: "*",
           hooks: [
             {
               type: "command",
-              command: `${opts.binPath} hook pre-tool`,
+              command: `${opts.binPath} hook pre-tool --harness agy`,
               timeout: 5,
             },
           ],
@@ -108,7 +108,7 @@ function integrateAgy(opts: Required<Pick<IntegrateOptions, "dryRun" | "homeDir"
           hooks: [
             {
               type: "command",
-              command: `${opts.binPath} hook post-tool`,
+              command: `${opts.binPath} hook post-tool --harness agy`,
               timeout: 5,
             },
           ],
@@ -172,11 +172,11 @@ function integrateClaudeOrCodex(
 
   const { kept, removedCount } = filterPreToolEntries(preList)
   const safetyEntry: Record<string, unknown> = {
-    matcher: "Bash|Read|Edit|Write|MultiEdit",
+    matcher: "*",
     hooks: [
       {
         type: "command",
-        command: `${opts.binPath} hook pre-tool`,
+        command: `${opts.binPath} hook pre-tool --harness ${kind}`,
         timeout: 5,
       },
     ],

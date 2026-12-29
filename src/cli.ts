@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { existsSync, readFileSync } from "node:fs"
-import { handleHookPayload } from "./adapters/hook-cli.ts"
+import { handleHookPayload, type HookHarness } from "./adapters/hook-cli.ts"
 import { resolveAuditLogPath } from "./audit.ts"
 import { checkFile, checkShell } from "./engine.ts"
 import { integrate, type IntegrateTarget } from "./integrate.ts"
@@ -34,7 +34,7 @@ export function runCli(argv: string[]): number {
         "pandaops-safety — cross-harness agent safety engine",
         "",
         "Commands:",
-        "  hook <pre-tool|post-tool>               Evaluate stdin JSON hook payload",
+        "  hook <pre-tool|post-tool> [--harness agy|claude|codex]  Evaluate stdin JSON hook payload",
         "  check --shell <cmd> [--cwd <dir>]       Evaluate a shell command",
         "  check --read <path> | --edit <path>     Evaluate a file path",
         "  policy [--effective] [--cwd <dir>]      Print effective merged policy JSON",
@@ -54,11 +54,23 @@ export function runCli(argv: string[]): number {
   if (cmd === "hook") {
     const phase = rest[0]
     if (phase !== "pre-tool" && phase !== "post-tool") {
-      console.error("Usage: pandaops-safety hook <pre-tool|post-tool>")
+      console.error("Usage: pandaops-safety hook <pre-tool|post-tool> [--harness agy|claude|codex]")
       return 2
     }
+    const harnessArg = getArg(rest, "--harness")
+    let harness: HookHarness | undefined
+    if (harnessArg !== undefined) {
+      if (harnessArg === "agy") {
+        harness = "agy"
+      } else if (harnessArg === "claude" || harnessArg === "codex" || harnessArg === "claude-codex") {
+        harness = "claude-codex"
+      } else {
+        console.error(`Unknown hook harness: ${harnessArg}`)
+        return 2
+      }
+    }
     const stdinText = readFileSync(0, "utf8")
-    const { stdout, exitCode } = handleHookPayload(phase, stdinText)
+    const { stdout, exitCode } = handleHookPayload(phase, stdinText, undefined, harness ? { harness } : undefined)
     if (stdout) console.log(stdout)
     return exitCode
   }

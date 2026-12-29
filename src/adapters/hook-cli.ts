@@ -4,13 +4,80 @@ import { checkTool, scanSecretShapes } from "../engine.ts"
 import { loadEffectivePolicy } from "../policy.ts"
 import type { SafetyPolicy } from "../types.ts"
 
-const AGY_TOOLS = new Set(["run_command", "read_file", "edit_file", "write_file"])
+export type HookHarness = "agy" | "claude-codex"
 
-function detectHarness(payload: Record<string, unknown>): "agy" | "claude-codex" {
+const AGY_TOOLS = new Set([
+  "run_command",
+  "read_file",
+  "edit_file",
+  "write_file",
+  "view_file",
+  "grep_search",
+  "find_by_name",
+  "list_dir",
+  "call_mcp_tool",
+  "read_resource",
+])
+
+function detectHarness(payload: Record<string, unknown>): HookHarness {
   if (payload.toolCall && typeof payload.toolCall === "object") return "agy"
   const name = String(payload.tool_name ?? "")
   if (AGY_TOOLS.has(name)) return "agy"
   return "claude-codex"
+}
+
+function detectHarnessFromRaw(rawStdin: string): HookHarness | undefined {
+  if (/"toolCall"\s*:/.test(rawStdin)) return "agy"
+  if (
+    /"(?:run_command|read_file|edit_file|write_file|view_file|grep_search|find_by_name|call_mcp_tool)"/.test(
+      rawStdin,
+    )
+  ) {
+    return "agy"
+  }
+  if (/"(?:Bash|Read|Edit|Write|MultiEdit|Grep|Glob)"/.test(rawStdin) || /"tool_input"\s*:/.test(rawStdin)) {
+    return "claude-codex"
+  }
+  return undefined
+}
+
+function formatParseErrorResponse(
+  phase: "pre-tool" | "post-tool",
+  harness: HookHarness | undefined,
+  reason: string,
+): string {
+  if (phase === "pre-tool") {
+    if (harness === "agy") {
+      return JSON.stringify({ decision: "deny", reason })
+    }
+    if (harness === "claude-codex") {
+      return JSON.stringify({
+        hookSpecificOutput: {
+          hookEventName: "PreToolUse",
+          permissionDecision: "deny",
+          permissionDecisionReason: reason,
+        },
+      })
+    }
+    return JSON.stringify({
+      decision: "deny",
+      reason,
+      hookSpecificOutput: {
+        hookEventName: "PreToolUse",
+        permissionDecision: "deny",
+        permissionDecisionReason: reason,
+      },
+    })
+  }
+  if (harness === "agy") {
+    return JSON.stringify({ overwriteResult: reason })
+  }
+  return JSON.stringify({
+    hookSpecificOutput: {
+      hookEventName: "PostToolUse",
+      additionalContext: reason,
+    },
+  })
 }
 
 function extractToolInfo(payload: Record<string, unknown>): {
@@ -49,15 +116,44 @@ export function handleHookPayload(
   phase: "pre-tool" | "post-tool",
   rawStdin: string,
   overridePolicy?: SafetyPolicy,
+  opts?: { harness?: HookHarness },
 ): { stdout: string; exitCode: number } {
-  let payload: Record<string, unknown>
-  try {
-    payload = JSON.parse(rawStdin.trim() || "{}") as Record<string, unknown>
-  } catch {
-    return { stdout: "", exitCode: 0 }
+  const trimmed = rawStdin.trim()
+  let parsed: unknown
+  let parseFailed = trimmed.length === 0
+  if (!parseFailed) {
+    try {
+      parsed = JSON.parse(trimmed)
+    } catch {
+      parseFailed = true
+    }
+  }
+  if (parseFailed || typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+    const resolvedHarness = opts?.harness ?? detectHarnessFromRaw(rawStdin)
+    const reason = "[pandaops.safety] Failed to parse hook payload JSON (fail-closed)"
+    try {
+      recordAuditSync(
+        {
+          harness: resolvedHarness ?? "unknown",
+          event: phase === "pre-tool" ? "PreToolUse" : "PostToolUse",
+          decision: phase === "pre-tool" ? "deny" : "warn",
+          ruleId: "hook-payload-parse-error",
+          reason: "Failed to parse hook payload JSON",
+          inputLength: rawStdin.length,
+        },
+        overridePolicy ?? loadEffectivePolicy(),
+      )
+    } catch {
+      // Best-effort audit: never allow audit/policy errors to prevent returning the fail-closed envelope.
+    }
+    return {
+      stdout: formatParseErrorResponse(phase, resolvedHarness, reason),
+      exitCode: 0,
+    }
   }
 
-  const harness = detectHarness(payload)
+  const payload = parsed as Record<string, unknown>
+  const harness = opts?.harness ?? detectHarness(payload)
   const { toolName, toolInput, cwd } = extractToolInfo(payload)
   const policy = overridePolicy ?? loadEffectivePolicy(cwd)
 
