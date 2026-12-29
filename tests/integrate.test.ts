@@ -94,9 +94,13 @@ describe("integrate command", () => {
     assert.ok(agy.herdr)
     assert.ok(agy["orca-status"])
     assert.ok(agy["pandaops-safety"])
+    assert.equal(agy["pandaops-safety"].PreToolUse[0].matcher, "*")
+    assert.match(agy["pandaops-safety"].PreToolUse[0].hooks[0].command, /--harness agy/)
 
     const claude = JSON.parse(readFileSync(join(home, ".claude", "settings.json"), "utf8"))
     const claudeCmds = claude.hooks.PreToolUse.flatMap((e: any) => e.hooks.map((h: any) => h.command))
+    assert.equal(claude.hooks.PreToolUse[0].matcher, "*")
+    assert.match(claude.hooks.PreToolUse[0].hooks[0].command, /--harness claude/)
     assert.equal(claudeCmds.filter((c: string) => c.includes("pandaops-safety")).length, 1)
     assert.ok(claudeCmds.some((c: string) => c.includes("git-bash-destructive-guard.py")))
     assert.ok(!claudeCmds.some((c: string) => c.includes("bash-leak-prevent.sh")))
@@ -104,6 +108,8 @@ describe("integrate command", () => {
 
     const codex = JSON.parse(readFileSync(join(home, ".codex", "hooks.json"), "utf8"))
     const codexCmds = codex.hooks.PreToolUse.flatMap((e: any) => e.hooks.map((h: any) => h.command))
+    assert.equal(codex.hooks.PreToolUse[0].matcher, "*")
+    assert.match(codex.hooks.PreToolUse[0].hooks[0].command, /--harness codex/)
     assert.ok(codexCmds.some((c: string) => c.includes("pretooluse-force-push-block.py")))
     assert.ok(!codexCmds.some((c: string) => c.includes("bash-leak-prevent.sh")))
     assert.ok(existsSync(join(home, ".agents", "skills", "pandaops-safety", "SKILL.md")))

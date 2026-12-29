@@ -2,6 +2,7 @@
 export { default } from "./adapters/opencode.ts"
 export { createOpenCodePlugin } from "./adapters/opencode.ts"
 export { handleHookPayload } from "./adapters/hook-cli.ts"
+export type { HookHarness } from "./adapters/hook-cli.ts"
 export { checkFile, checkShell, checkTool, redactOutput, scanSecretShapes, scrubOutputInPlace } from "./engine.ts"
 export { integrate } from "./integrate.ts"
 export { findRepoPolicyPath, loadDefaultPolicy, loadEffectivePolicy, mergePolicy, userPolicyPath } from "./policy.ts"
