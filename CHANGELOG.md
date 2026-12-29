@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.7 (2026-12-29)
+
+- Close fail-open stdin parsing in `hook-cli`: reject empty, malformed, and non-object JSON payloads with harness-specific deny JSON on `PreToolUse` (dual-compatible fallback when harness is unspecified) and strict fail-closed warnings on `PostToolUse`.
+- Add `--harness <agy|claude|codex>` to `pandaops-safety hook` and wire it in `pandaops-safety integrate`.
+- Widen `PreToolUse` matchers to `*` across Antigravity, Claude Code, and Codex, and expand `checkTool` to gate search (`Grep`/`Glob`/`grep_search`/`find_by_name`/`list_dir`) and MCP (`mcp__*`, `call_mcp_tool`) path and shell-command arguments without false-positiving on `Grep` content regexes.
+
 ## 0.1.6 (2026-12-26)
 
 - Add proactive `denyPatterns` for `gitlab-runner list` (token dump to stdout) and `phonebook use ... <<` heredoc stdin collisions (`MR !8`, `pan-l1b65`).
