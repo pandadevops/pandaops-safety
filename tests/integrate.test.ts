@@ -96,6 +96,8 @@ describe("integrate command", () => {
     assert.ok(agy["pandaops-safety"])
     assert.equal(agy["pandaops-safety"].PreToolUse[0].matcher, "*")
     assert.match(agy["pandaops-safety"].PreToolUse[0].hooks[0].command, /--harness agy/)
+    assert.equal(agy["pandaops-safety"].PostToolUse[0].matcher, "*")
+    assert.match(agy["pandaops-safety"].PostToolUse[0].hooks[0].command, /hook post-tool --harness agy/)
 
     const claude = JSON.parse(readFileSync(join(home, ".claude", "settings.json"), "utf8"))
     const claudeCmds = claude.hooks.PreToolUse.flatMap((e: any) => e.hooks.map((h: any) => h.command))

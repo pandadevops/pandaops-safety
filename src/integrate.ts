@@ -104,7 +104,7 @@ function integrateAgy(opts: Required<Pick<IntegrateOptions, "dryRun" | "homeDir"
       ],
       PostToolUse: [
         {
-          matcher: "run_command|read_file",
+          matcher: "*",
           hooks: [
             {
               type: "command",
